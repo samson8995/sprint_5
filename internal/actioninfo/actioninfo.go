@@ -26,4 +26,3 @@ func Info(dataset []string, dp DataParser) {
 
 		println(info)
 	}
-}
