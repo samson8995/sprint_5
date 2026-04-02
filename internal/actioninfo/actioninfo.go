@@ -21,8 +21,7 @@ func Info(dataset []string, dp DataParser) {
 			log.Printf("ошибка при получении информации о действии: %v", err)
 			continue
 		}
-			continue
-		}
 
 		println(info)
 	}
+}
