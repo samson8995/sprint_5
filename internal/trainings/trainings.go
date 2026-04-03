@@ -19,8 +19,8 @@ type Training struct {
 }
 
 var (
-	ErrInvalidDataFormat = fmt.Errorf("неверный формат данных")
-	ErrNoStepsOrDuration = fmt.Errorf("нет шагов или времени")
+	ErrInvalidDataFormat = fmt.Errorf("invalid data format")
+	ErrNoStepsOrDuration = fmt.Errorf("no steps or time")
 )
 
 func (t *Training) Parse(datastring string) (err error) {
@@ -36,14 +36,14 @@ func (t *Training) Parse(datastring string) (err error) {
 	}
 	steps, err := strconv.Atoi(stepsStr)
 	if err != nil || steps <= 0 {
-		return fmt.Errorf("некорректное значение шагов: %w", err)
+		return fmt.Errorf("incorrect steps value: %w", err)
 	}
 
 	t.Steps = steps
 
 	activity := strings.TrimSpace(parts[1])
 	if activity == "" {
-		return fmt.Errorf("нет типа активности")
+		return fmt.Errorf("no activity type")
 	}
 
 	t.TrainingType = activity
@@ -54,7 +54,7 @@ func (t *Training) Parse(datastring string) (err error) {
 	}
 	duration, err := time.ParseDuration(durStr)
 	if err != nil || duration <= 0 {
-		return fmt.Errorf("некорректное значение времени")
+		return fmt.Errorf("incorrect time value")
 	}
 
 	t.Duration = duration
@@ -63,10 +63,11 @@ func (t *Training) Parse(datastring string) (err error) {
 
 func (t Training) ActionInfo() (string, error) {
 	// TODO: реализовать функцию
-	if t.TrainingType == "Ходьба" {
+	switch t.TrainingType {
+	case "Ходьба":
 		calories, err := spentenergy.WalkingSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
 		if err != nil {
-			return "", fmt.Errorf("ошибка при расчете калорий для ходьбы: %w", err)
+			return "", fmt.Errorf("Error calculating calories for walking: %w", err)
 		}
 		dist := spentenergy.Distance(t.Steps, t.Personal.Height)
 		speed := dist / t.Duration.Hours()
@@ -76,13 +77,12 @@ func (t Training) ActionInfo() (string, error) {
 			"Скорость: %.2f км/ч\n"+
 			"Сожгли калорий: %.2f\n",
 			t.TrainingType, t.Duration.Hours(), dist, speed, calories), nil
-	}
 
-	calories, err := spentenergy.RunningSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
-	if err != nil {
-		return "", fmt.Errorf("ошибка при расчете калорий для бега: %w", err)
-	}
-	if t.TrainingType == "Бег" {
+	case "Бег":
+		calories, err := spentenergy.RunningSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
+		if err != nil {
+			return "", fmt.Errorf("Error calculating calories for running: %w", err)
+		}
 		dist := spentenergy.Distance(t.Steps, t.Personal.Height)
 		speed := dist / t.Duration.Hours()
 		return fmt.Sprintf("Тип тренировки: %s\n"+
@@ -92,6 +92,7 @@ func (t Training) ActionInfo() (string, error) {
 			"Сожгли калорий: %.2f\n",
 			t.TrainingType, t.Duration.Hours(), dist, speed, calories), nil
 
+	default:
+		return "", fmt.Errorf("unknown training type: %s", t.TrainingType)
 	}
-	return "", fmt.Errorf("неизвестный тип тренировки: %s", t.TrainingType)
 }

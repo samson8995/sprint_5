@@ -13,12 +13,12 @@ func Info(dataset []string, dp DataParser) {
 	for i := 0; i < len(dataset); i++ {
 		data := dataset[i]
 		if err := dp.Parse(data); err != nil {
-			log.Printf("ошибка при парсинге данных: %v", err)
+			log.Printf("error while parsing data: %v", err)
 			continue
 		}
 		info, err := dp.ActionInfo()
 		if err != nil {
-			log.Printf("ошибка при получении информации о действии: %v", err)
+			log.Printf("error getting action information: %v", err)
 			continue
 		}
 

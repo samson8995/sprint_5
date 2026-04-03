@@ -14,15 +14,25 @@ const (
 )
 
 var (
-	ErrInvalidDataFormat = fmt.Errorf("неверный формат данных")
-	ErrNoStepsOrDuration = fmt.Errorf("нет шагов или времени")
+	ErrInvalidDataFormat = fmt.Errorf("invalid data format")
+	ErrNoStepsOrDuration = fmt.Errorf("no steps or time")
 )
 
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
 	// TODO: реализовать функцию
-	if steps <= 0 || duration <= 0 || weight <= 0 || height <= 0 {
-		return 0, fmt.Errorf("%w, нет роста или веса", ErrNoStepsOrDuration)
+	if steps <= 0 {
+		return 0, fmt.Errorf("wrong number of steps")
 	}
+	if duration <= 0 {
+		return 0, fmt.Errorf("Wrong time")
+	}
+	if weight <= 0 {
+		return 0, fmt.Errorf("wrong weight")
+	}
+	if height <= 0 {
+		return 0, fmt.Errorf("wrong height")
+	}
+
 	speed := MeanSpeed(steps, height, duration)
 	calories := (weight * speed * duration.Minutes()) / minInH
 	calories = calories * walkingCaloriesCoefficient
@@ -31,8 +41,17 @@ func WalkingSpentCalories(steps int, weight, height float64, duration time.Durat
 
 func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
 	// TODO: реализовать функцию
-	if steps <= 0 || duration <= 0 || weight <= 0 || height <= 0 {
-		return 0, fmt.Errorf("%w, нет роста или веса", ErrNoStepsOrDuration)
+	if steps <= 0 {
+		return 0, fmt.Errorf("wrong number of steps")
+	}
+	if duration <= 0 {
+		return 0, fmt.Errorf("Wrong time")
+	}
+	if weight <= 0 {
+		return 0, fmt.Errorf("wrong weight")
+	}
+	if height <= 0 {
+		return 0, fmt.Errorf("wrong height")
 	}
 	speed := MeanSpeed(steps, height, duration)
 	calories := (weight * speed * duration.Minutes()) / minInH

@@ -21,54 +21,42 @@ func (ds *DaySteps) Parse(datastring string) (err error) {
 	// TODO: реализовать функцию
 	parts := strings.Split(datastring, ",")
 	if len(parts) != 2 {
-		return fmt.Errorf("неверный формат данных: ожидается две части")
+		return fmt.Errorf("Invalid data format: expected two parts")
 	}
 	stepsStr := parts[0]
 
-	if strings.ContainsAny(stepsStr, " \t") {
-		return fmt.Errorf("неверный формат данных: пробелы в количестве шагов")
-	}
 	steps, err := strconv.Atoi(stepsStr)
-	ds.Steps = steps
 	if err != nil {
 
-		if strings.HasPrefix(stepsStr, "+") {
-			steps, err = strconv.Atoi(stepsStr[1:])
-		}
-		if err != nil {
-			return fmt.Errorf("некорректное значение шагов: %w", err)
-		}
+		return fmt.Errorf("invalid data format")
 	}
 	if steps <= 0 {
-		return fmt.Errorf("количество шагов должно быть положительным")
+		return fmt.Errorf("the number of steps must be positive")
 	}
+	ds.Steps = steps
 
 	durStr := parts[1]
-	if strings.ContainsAny(durStr, " \t") {
-		return fmt.Errorf("неверный формат данных: пробелы в продолжительности")
-	}
+
 	duration, err := time.ParseDuration(durStr)
 	if err != nil {
-		return fmt.Errorf("некорректное значение времени: %w", err)
+		return fmt.Errorf("incorrect time value: %w", err)
 	}
 	if duration <= 0 {
-		return fmt.Errorf("продолжительность должна быть положительной")
+		return fmt.Errorf("duration must be positive")
 	}
-
 	ds.Duration = duration
-
 	return nil
 }
 
 func (ds DaySteps) ActionInfo() (string, error) {
 	// TODO: реализовать функцию
 	if ds.Steps <= 0 {
-		return "", fmt.Errorf("количество шагов должно быть положительным")
+		return "", fmt.Errorf("the number of steps must be positive")
 	}
 	dist := spentenergy.Distance(ds.Steps, ds.Personal.Height)
 	calories, err := spentenergy.WalkingSpentCalories(ds.Steps, ds.Personal.Weight, ds.Personal.Height, ds.Duration)
 	if err != nil {
-		return "", fmt.Errorf("ошибка при расчете калорий: %w", err)
+		return "", fmt.Errorf("error calculating calories: %w", err)
 	}
 	return fmt.Sprintf("Количество шагов: %d.\nДистанция составила %.2f км.\nВы сожгли %.2f ккал.\n", ds.Steps, dist, calories), nil
 }
